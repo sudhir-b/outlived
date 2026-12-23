@@ -9,9 +9,14 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.sudhirb.outlasted",
+      "appleTeamId": "HAH5QYLX9U",
       "buildNumber": "1",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "RCTAsyncStorageExcludeFromBackup": false
+      },
+      "entitlements": {
+        "keychain-access-groups": ["$(AppIdentifierPrefix)com.sudhirb.outlasted.shared"]
       }
     },
     "android": {
@@ -20,6 +25,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "allowBackup": true,
       "predictiveBackGestureEnabled": false,
       "package": "com.sudhirb.outlasted",
       "blockedPermissions": [
@@ -33,7 +39,8 @@
       ["expo-notifications", { "icon": "./assets/notification-icon.png", "color": "#9F1930" }],
       "expo-font",
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 200, "backgroundColor": "#59191F" }],
-      ["./plugins/withAndroidAccent", { "color": "#FFFFFF" }]
+      ["./plugins/withAndroidAccent", { "light": "#7A1F2B", "dark": "#FFFFFF" }],
+      "@bacons/apple-targets"
     ],
     "scheme": "outlasted",
     "backgroundColor": "#59191F",

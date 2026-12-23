@@ -2,7 +2,7 @@
   "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
   "build": {
     "production": { "autoIncrement": true },
-    "preview": { "distribution": "internal", "android": { "buildType": "apk" } }
+    "preview": { "distribution": "internal", "android": { "buildType": "apk" }, "ios": { "simulator": true } }
   },
   "submit": { "production": { "android": { "track": "internal" } } }
 }

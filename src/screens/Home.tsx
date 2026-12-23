@@ -1,10 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
-import { Button, C, Footer, Icon, Label, Muted, P, Screen, useFooterSpace } from "../ui";
-import { Civil, daysBetween, formatCivil, formatLifespan, today } from "../lib/dates";
-import { Outlive } from "../lib/people";
+import { FlatList, Pressable, Text, View } from "react-native";
+import { makeStyles, useColors } from "../theme";
+import { Button, Footer, Icon, Label, Muted, P, Screen, useFooterSpace } from "../ui";
+import { Civil, daysBetween, formatCivil, today } from "../lib/dates";
+import { Outlive, formatLived } from "../lib/people";
 
 function Hero({ next, sameDay, total, passed }: { next: Outlive | undefined; sameDay: number; total: number; passed: number }) {
+  const styles = useStyles();
+  const C = useColors();
   if (total === 0) {
     return (
       <View style={styles.hero}>
@@ -19,7 +22,7 @@ function Hero({ next, sameDay, total, passed }: { next: Outlive | undefined; sam
       <View style={styles.hero}>
         <Label>SCOREBOARD</Label>
         <Text style={styles.big}>{passed.toLocaleString()}</Text>
-        <P style={{ color: C.muted }}>of {total.toLocaleString()} outlasted. You've beaten everyone on your list.</P>
+        <P style={{ color: C.muted }}>of {total.toLocaleString()} outlasted. That's everyone on your list.</P>
       </View>
     );
   }
@@ -34,15 +37,17 @@ function Hero({ next, sameDay, total, passed }: { next: Outlive | undefined; sam
       <P style={{ color: C.muted, marginTop: 6 }}>{d === 0 ? "you outlast" : d === 1 ? "day until you outlast" : "days until you outlast"}</P>
       <Text style={styles.name}>{next.person.name}</Text>
       {sameDay > 0 && <P style={{ color: C.muted }}>and {sameDay === 1 ? "1 other" : `${sameDay.toLocaleString()} others`} the same day</P>}
-      <Muted style={{ marginTop: 6 }}>Died at {formatLifespan(next.lifespan, next.person.precision)} · {formatCivil(next.date)}</Muted>
+      <Muted style={{ marginTop: 6 }}>Died at {formatLived(next.person)} · {formatCivil(next.date)}</Muted>
     </View>
   );
 }
 
 function Bar({ o, next, maxDays, youPct, onPress }: { o: Outlive; next: boolean; maxDays: number; youPct: number; onPress: () => void }) {
+  const styles = useStyles();
+  const C = useColors();
   const passed = o.daysAway <= 0 && !next;
   const color = next ? C.accent : passed ? C.good : C.future;
-  const right = formatLifespan(o.lifespan, o.person.precision);
+  const right = formatLived(o.person);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [{ paddingBottom: 14 }, pressed && { opacity: 0.6 }]}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
@@ -61,6 +66,7 @@ function Bar({ o, next, maxDays, youPct, onPress }: { o: Outlive; next: boolean;
 }
 
 function YouPill({ pct }: { pct: number }) {
+  const styles = useStyles();
   return (
     <View pointerEvents="none" style={[styles.youPillWrap, { left: `${pct}%` }]}>
       <View style={styles.youPill}><Text style={styles.youText}>YOU</Text></View>
@@ -72,7 +78,12 @@ function YouPill({ pct }: { pct: number }) {
 // so someone tracking a whole category doesn't scroll through hundreds of them to reach what's next.
 const PASSED_INLINE = 8;
 
-export function Home({ dob, outlives, onPick, onSettings, onPerson }: { dob: Civil; outlives: Outlive[]; onPick: () => void; onSettings: () => void; onPerson: (id: string) => void }) {
+export function Home({ dob, outlives, remindersOff, onPick, onSettings, onPerson, onReminders }: {
+  dob: Civil; outlives: Outlive[]; remindersOff: boolean;
+  onPick: () => void; onSettings: () => void; onPerson: (id: string) => void; onReminders: () => void;
+}) {
+  const styles = useStyles();
+  const C = useColors();
   const sorted = useMemo(() => [...outlives].sort((a, b) => a.daysAway - b.daysAway), [outlives]);
   const firstAhead = sorted.findIndex((o) => o.daysAway >= 0);
   const next = firstAhead >= 0 ? sorted[firstAhead] : undefined;
@@ -88,6 +99,12 @@ export function Home({ dob, outlives, onPick, onSettings, onPerson }: { dob: Civ
 
   const header = (
     <>
+      {remindersOff && (
+        <Pressable onPress={onReminders} hitSlop={8} style={({ pressed }) => [styles.off, pressed && { opacity: 0.7 }]}>
+          <Text style={styles.offText}>Notifications are off, so reminders can't reach you.</Text>
+          <Text style={styles.foldAction}>Turn on</Text>
+        </Pressable>
+      )}
       <Hero next={next} sameDay={sameDay} total={sorted.length} passed={passed} />
       {sorted.length > 0 && (
         <View style={{ marginTop: 34 }}>
@@ -129,9 +146,11 @@ export function Home({ dob, outlives, onPick, onSettings, onPerson }: { dob: Civ
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((C) => ({
   header: { paddingHorizontal: 24, flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 26 },
   wordmark: { fontSize: 15, fontWeight: "800", color: C.accent, letterSpacing: 2 },
+  off: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: C.card, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 24 },
+  offText: { flex: 1, fontSize: 17, lineHeight: 23, color: C.text },
   hero: {},
   big: { fontSize: 128, lineHeight: 128, fontWeight: "800", color: C.text, letterSpacing: -5, marginTop: 6, fontVariant: ["tabular-nums"] },
   name: { fontSize: 34, lineHeight: 38, fontWeight: "800", color: C.text, letterSpacing: -0.5, marginTop: 2 },
@@ -146,7 +165,7 @@ const styles = StyleSheet.create({
   fill: { height: 12, borderRadius: 6 },
   youPillWrap: { position: "absolute", top: 0, width: 60, marginLeft: -30, alignItems: "center" },
   youPill: { backgroundColor: C.accent, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  youText: { fontSize: 11, fontWeight: "800", color: C.bg, letterSpacing: 1 },
+  youText: { fontSize: 11, fontWeight: "800", color: C.onAccent, letterSpacing: 1 },
   // The outline in the background colour keeps the tick visible where it crosses the white bar of the next person.
   tick: { position: "absolute", top: -5, bottom: -5, width: 5, marginLeft: -2.5, borderRadius: 2.5, backgroundColor: C.accent, borderWidth: 1.5, borderColor: C.bg },
-});
+}));

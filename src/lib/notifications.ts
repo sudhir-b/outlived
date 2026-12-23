@@ -1,8 +1,10 @@
 import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import { Linking, Platform } from "react-native";
-import { Outlive, describe } from "./people";
-import { ageInWords, toDate } from "./dates";
+import { Outlive, milestoneDays } from "./people";
+import { reminder } from "./words";
+import { openNeverSleepingApps } from "../../modules/outlasted-native";
+import { toDate } from "./dates";
 
 // Days with a reminder, scheduled ahead; the app tops them up on every open. iOS keeps at most 64 pending
 // notifications. Android allows 500 alarms per app, so it can look further ahead for someone tracking everyone.
@@ -43,6 +45,17 @@ export function openNotificationSettings(): void {
   Linking.sendIntent("android.settings.APP_NOTIFICATION_SETTINGS", [{ key: "android.provider.extra.APP_PACKAGE", value: pkg }]).catch(fallback);
 }
 
+export const isSamsung = Platform.OS === "android" && Platform.constants.Manufacturer.toLowerCase() === "samsung";
+
+/**
+ * Opens the list that decides whether the phone may stop this app. A Samsung puts an app that hasn't been opened for
+ * 16 days into "deep sleep", where it can't send notifications, unless it's on the Never sleeping apps list. Other
+ * phones do much the same after a few months, with a switch on the app's own settings page.
+ */
+export function openSleepSettings(): void {
+  if (!(isSamsung && openNeverSleepingApps())) Linking.openSettings();
+}
+
 const CHANNEL = "milestones";
 
 async function ensureChannel(): Promise<void> {
@@ -51,75 +64,49 @@ async function ensureChannel(): Promise<void> {
   await Notifications.setNotificationChannelAsync(CHANNEL, { name: "Milestones", importance: Notifications.AndroidImportance.HIGH });
 }
 
-let queue: Promise<number> = Promise.resolve(0);
+let latest = 0;
+let queue: Promise<void> = Promise.resolve();
 
 /**
  * Cancel everything and schedule a reminder for each of the next days with a milestone, one per day.
- * Runs one at a time: ticking people quickly would otherwise interleave two runs and leave duplicate reminders.
+ * Runs one at a time, as two together would leave duplicate reminders, but a newer run cuts short the one before it:
+ * ticking people or rolling the time wheel asks for a run at every step, and only the last one matters.
  */
-export function reschedule(outlives: Outlive[], hour: number, minute: number): Promise<number> {
-  const run = queue.catch(() => 0).then(() => replan(outlives, hour, minute));
-  queue = run;
-  return run;
+export function reschedule(outlives: Outlive[], hour: number, minute: number): Promise<void> {
+  const run = ++latest;
+  queue = queue
+    .then(() => replan(outlives, hour, minute, () => run !== latest))
+    .catch((e) => console.warn(`Could not plan the reminders: ${String(e)}`));
+  return queue;
 }
 
-async function replan(outlives: Outlive[], hour: number, minute: number): Promise<number> {
+async function replan(outlives: Outlive[], hour: number, minute: number, overtaken: () => boolean): Promise<void> {
+  if (overtaken()) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
   await ensureChannel();
   const now = Date.now();
   // Someone tracking whole categories gets several people on some days; they share that day's reminder.
-  const days = new Map<string, Outlive[]>();
-  for (const o of outlives.filter((x) => x.daysAway >= 0).sort((a, b) => a.daysAway - b.daysAway)) {
-    if (toDate(o.date, hour, minute).getTime() <= now) continue;
-    const key = `${o.date.y}-${o.date.m}-${o.date.d}`;
-    const day = days.get(key);
-    if (day) day.push(o);
-    else if (days.size < LIMIT) days.set(key, [o]);
+  const days = milestoneDays(outlives, LIMIT, (o) => o.daysAway >= 0 && toDate(o.date, hour, minute).getTime() > now);
+  const add = (day: Outlive[]) => schedule(day, hour, minute).catch((e) => {
+    console.warn(`Could not schedule ${day[0].person.name} for ${toDate(day[0].date, hour, minute).toISOString()}: ${String(e)}`);
+  });
+  if (Platform.OS === "ios") {
+    // All in one go: an iPhone freezes the app moments after you leave it, and whatever hadn't been handed over would
+    // wait until it was next opened.
+    await Promise.all(days.map(add));
+    return;
   }
-
-  let count = 0;
-  for (const day of days.values()) {
-    try {
-      await schedule(day, hour, minute);
-      count += 1;
-    } catch (e) {
-      console.warn(`Could not schedule ${day[0].person.name} for ${toDate(day[0].date, hour, minute).toISOString()}: ${String(e)}`);
-    }
+  for (const day of days) {
+    if (overtaken()) return;
+    await add(day);
   }
-  return count;
-}
-
-const age = (o: Outlive) => ageInWords(o.lifespan, o.person.precision);
-
-function content(day: Outlive[]): Notifications.NotificationContentInput {
-  // The ids let a tap open these people's page (see App.tsx).
-  const data = { ids: day.map((o) => o.person.id) };
-  if (day.length === 1) {
-    const [o] = day;
-    const what = describe(o.person);
-    return {
-      title: `You've outlasted ${o.person.name}`,
-      body: `${what ? `${o.person.name}, ${what},` : o.person.name} died aged ${age(o)}. As of today, you've lived longer.`,
-      data,
-      sound: true,
-    };
-  }
-  const names = day.map((o) => `${o.person.name} (${age(o)})`);
-  const list = names.length <= 4
-    ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
-    : `${names.slice(0, 3).join(", ")} and ${names.length - 3} more`;
-  return {
-    title: `You've outlasted ${day.length} people today`,
-    body: `${list}. As of today, you've lived longer than all of them.`,
-    data,
-    sound: true,
-  };
 }
 
 async function schedule(day: Outlive[], hour: number, minute: number): Promise<void> {
   const { date } = day[0];
   await Notifications.scheduleNotificationAsync({
-      content: content(day),
+      // The ids let a tap open these people's page (see App.tsx).
+      content: { ...reminder(day), data: { ids: day.map((o) => o.person.id) }, sound: true },
       // Calendar triggers are iOS-only. Android gets the same moment as a plain date; the app re-plans on every open,
       // so a clock or time zone change is picked up either way.
       trigger: Platform.OS === "ios"

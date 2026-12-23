@@ -1,8 +1,9 @@
 node_modules/
 .expo/
 dist/
-ios/
-android/
+# Only the generated projects at the top level; modules/ and targets/ hold native code of our own.
+/ios/
+/android/
 *.log
 .DS_Store
 *.orig.*

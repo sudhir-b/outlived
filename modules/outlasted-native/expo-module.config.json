@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["OutlastedNativeModule"] },
+  "android": { "modules": ["expo.modules.outlastednative.OutlastedNativeModule"] }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget redraws itself after midnight; every six hours is a fallback for phones that hold that back. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:description="@string/countdown_widget_description"
+  android:initialLayout="@layout/countdown_widget"
+  android:minHeight="110dp"
+  android:minResizeHeight="50dp"
+  android:minResizeWidth="110dp"
+  android:minWidth="130dp"
+  android:previewLayout="@layout/countdown_widget_preview"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellHeight="2"
+  android:targetCellWidth="2"
+  android:updatePeriodMillis="21600000"
+  android:widgetCategory="home_screen"
+  tools:ignore="UnusedAttribute" />

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the widget picker shows. The same layout as countdown_widget.xml with an example in it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <ImageView
+    android:tint="#59191F"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:contentDescription="@null"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/countdown_background" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
+
+    <TextView
+      android:text="@string/countdown_sample_date"
+      android:layout_width="match_parent"
+      android:layout_height="34dp"
+      android:autoSizeMaxTextSize="26sp"
+      android:autoSizeMinTextSize="14sp"
+      android:autoSizeTextType="uniform"
+      android:gravity="center_vertical"
+      android:maxLines="1"
+      android:textColor="#FFFFFF"
+      android:textStyle="bold" />
+
+    <TextView
+      android:text="@string/countdown_sample_name"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="2"
+      android:textColor="#FFFFFF"
+      android:textSize="16sp" />
+
+    <TextView
+      android:text="@string/countdown_sample_days"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textColor="#E3BFC4"
+      android:textSize="14sp" />
+  </LinearLayout>
+</FrameLayout>

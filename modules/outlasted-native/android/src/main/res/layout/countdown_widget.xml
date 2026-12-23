@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @android:id/background lets the home screen round the corners to match its other widgets. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <ImageView
+    android:id="@+id/countdown_background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:contentDescription="@null"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/countdown_background" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="10dp">
+
+    <TextView
+      android:id="@+id/countdown_date"
+      android:layout_width="match_parent"
+      android:layout_height="34dp"
+      android:autoSizeMaxTextSize="26sp"
+      android:autoSizeMinTextSize="14sp"
+      android:autoSizeTextType="uniform"
+      android:gravity="center_vertical"
+      android:maxLines="1"
+      android:textColor="#FFFFFF"
+      android:textStyle="bold" />
+
+    <TextView
+      android:id="@+id/countdown_name"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="2"
+      android:textColor="#FFFFFF"
+      android:textSize="16sp" />
+
+    <TextView
+      android:id="@+id/countdown_days"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textColor="#E3BFC4"
+      android:textSize="14sp" />
+  </LinearLayout>
+</FrameLayout>

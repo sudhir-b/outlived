@@ -67,9 +67,26 @@ eas build --platform android --profile preview
 ```
 The build page gives an APK download link that expires after two weeks; the installed app keeps working.
 
+To look at it in the iPhone Simulator, the same profile makes a Simulator build:
+
+```bash
+eas build --platform ios --profile preview
+```
+
+## The iPhone widget
+
+The widget is a separate small program with its own bundle id, `com.sudhirb.outlasted.widget`, in `targets/widget/`. `@bacons/apple-targets` adds it to the Xcode project when Expo generates it, and EAS signs it with a profile of its own. Android's widget is part of the app, in `modules/outlasted-native/`.
+
 ## Updating the people list
 
 ```bash
-node scripts/fetch-people.mjs
+node scripts/gather-people.mjs
+node scripts/extend-people.mjs
 ```
-Commit the JSON, bump `version` in app.json, and rebuild.
+The first downloads from Wikidata and Wikipedia into `.cache/`. From nothing it takes a little over an hour, because Wikipedia limits how fast it can be read, and it carries on where it left off if it stops. Delete a file from `.cache/` to download that part again. The second takes a few seconds and writes `src/data/people.json`, which people browse, and `src/data/more.json`, which only a search finds.
+
+- It never drops anyone who has shipped, so nobody loses a person they picked. Don't use `fetch-people.mjs`, which made the first list and starts again from nothing.
+- Read every line that starts with `CHECK`. Those are people who may still be alive.
+- Anything the sources get wrong is put right by hand in `scripts/lib/by-hand.mjs`.
+
+Commit the JSON and rebuild.

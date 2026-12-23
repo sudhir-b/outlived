@@ -36,11 +36,14 @@ Cleopatra made it to 39. Mozart to 35. Darwin to 73. Churchill to 90. Somewhere 
 
 • A countdown to the next person you'll outlive, in days
 • A scoreboard of everyone on your list, with bars showing how long each of them lived and a marker for where you are now
-• Over four thousand people to choose from: musicians, scientists, rulers, writers, artists, athletes, explorers, and figures from the ancient world
-• Search by name, browse by theme, or tap Surprise me
+• Over four thousand people to browse by theme: musicians, scientists, rulers, writers, artists, athletes, explorers, and figures from the ancient world
+• Thousands more to find by searching for a name
+• Surprise me, which picks ten people for you
 • A notification on the morning of each milestone
+• The next one on your home screen, with the countdown widget
+• Six sets of colours
 
-No account. No sign-in. No internet needed. Your date of birth and your list never leave your phone.
+No account. No sign-in. No internet needed. Your date of birth and your list are never sent to us or to anyone else.
 
 Data on lifespans comes from Wikidata and the Pantheon project at MIT.
 ```

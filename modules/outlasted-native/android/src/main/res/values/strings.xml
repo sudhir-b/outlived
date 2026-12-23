@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="countdown_widget_name">Countdown</string>
+  <string name="countdown_widget_description">The next person you\'ll outlast, and when.</string>
+  <string name="countdown_today">Today</string>
+  <string name="countdown_same_age">You\'re the same age</string>
+  <string name="countdown_tomorrow">tomorrow</string>
+  <string name="countdown_in_days">in %1$s days</string>
+  <string name="countdown_nobody">Nobody yet</string>
+  <string name="countdown_choose">Tap to choose people</string>
+  <string name="countdown_sample_date" translatable="false">17 January</string>
+  <string name="countdown_sample_name" translatable="false">Leonardo da Vinci</string>
+  <string name="countdown_sample_days" translatable="false">in 25 days</string>
+</resources>

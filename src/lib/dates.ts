@@ -25,6 +25,16 @@ export function civilFromDays(z: number): Civil {
   return { y: y + (m <= 2 ? 1 : 0), m, d };
 }
 
+/** The same day in the Julian ("old") calendar, which Europe used until 1582 and Britain until 1752. */
+export function toJulian(c: Civil): Civil {
+  const a = daysFromCivil(c) + 2472670; // days since 1 March 4801 BC, old calendar: the start of a four-year cycle
+  const y = Math.floor((4 * a + 3) / 1461);
+  const doy = a - Math.floor((1461 * y) / 4);
+  const mp = Math.floor((5 * doy + 2) / 153);
+  const m = mp + (mp < 10 ? 3 : -9);
+  return { y: y - 4800 + (m <= 2 ? 1 : 0), m, d: doy - Math.floor((153 * mp + 2) / 5) + 1 };
+}
+
 export function fromDate(date: Date): Civil {
   return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() };
 }
@@ -93,17 +103,4 @@ export function formatCivil(c: Civil, precision: Precision = "day"): string {
   if (precision === "year") return formatYear(c.y);
   if (precision === "month") return `${MONTHS[c.m - 1]} ${formatYear(c.y)}`;
   return `${c.d} ${MONTHS[c.m - 1]} ${formatYear(c.y)}`;
-}
-export function formatAge(days: number): string {
-  const years = Math.floor(days / 365.2425);
-  const months = Math.floor((days - years * 365.2425) / 30.436875);
-  return months > 0 ? `${years}y ${months}m` : `${years}y`;
-}
-/** How long someone lived. Year-only dates can't support months (they'd show 60 years as "59y 11m"), so those read "~60y". */
-export function formatLifespan(days: number, precision: Precision): string {
-  return precision === "year" ? `~${Math.round(days / 365.2425)}y` : formatAge(days);
-}
-/** Age at death for a sentence: "67", or "about 60" when the dates are only known to the year. */
-export function ageInWords(days: number, precision: Precision): string {
-  return precision === "year" ? `about ${Math.round(days / 365.2425)}` : String(Math.floor(days / 365.2425));
 }

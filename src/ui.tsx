@@ -1,38 +1,27 @@
 import React from "react";
-import { Platform, Pressable, StyleSheet, Text, TextProps, View, ViewProps } from "react-native";
+import { Platform, Pressable, Text, TextProps, View, ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-
-// Hearts maroon and white: a maroon ground, white for the next milestone and the main actions, crest gold for the
-// ones already passed. No green: it's the rivals' colour.
-export const C = {
-  bg: "#59191F",
-  card: "#6B2129",
-  text: "#FFFFFF",
-  muted: "#E3BFC4",
-  accent: "#FFFFFF",
-  line: "#74303A",
-  track: "#74303A",
-  outline: "#8E434D",
-  future: "#B98A91",
-  good: "#F6BE5F",
-};
+import { makeStyles, useColors } from "./theme";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
-export function Icon({ name, size = 22, color = C.text }: { name: IconName; size?: number; color?: string }) {
-  return <Ionicons name={name} size={size} color={color} />;
+export function Icon({ name, size = 22, color }: { name: IconName; size?: number; color?: string }) {
+  const C = useColors();
+  return <Ionicons name={name} size={size} color={color ?? C.text} />;
 }
 
 export function Screen({ children, style, ...rest }: ViewProps) {
+  const styles = useStyles();
   return <View style={[styles.screen, style]} {...rest}>{children}</View>;
 }
-export function H1({ style, ...rest }: TextProps) { return <Text style={[styles.h1, style]} {...rest} />; }
-export function H2({ style, ...rest }: TextProps) { return <Text style={[styles.h2, style]} {...rest} />; }
-export function P({ style, ...rest }: TextProps) { return <Text style={[styles.p, style]} {...rest} />; }
-export function Muted({ style, ...rest }: TextProps) { return <Text style={[styles.muted, style]} {...rest} />; }
-export function Label({ style, ...rest }: TextProps) { return <Text style={[styles.label, style]} {...rest} />; }
+export function H1({ style, ...rest }: TextProps) { return <Text style={[useStyles().h1, style]} {...rest} />; }
+export function H2({ style, ...rest }: TextProps) { return <Text style={[useStyles().h2, style]} {...rest} />; }
+export function P({ style, ...rest }: TextProps) { return <Text style={[useStyles().p, style]} {...rest} />; }
+export function Muted({ style, ...rest }: TextProps) { return <Text style={[useStyles().muted, style]} {...rest} />; }
+export function Label({ style, ...rest }: TextProps) { return <Text style={[useStyles().label, style]} {...rest} />; }
 
 export function Button({ title, onPress, secondary, disabled }: { title: string; onPress: () => void; secondary?: boolean; disabled?: boolean }) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -65,6 +54,7 @@ function useBottomInset(): number {
 /** The main button, pinned to the bottom of the screen. */
 export function Footer({ children }: { children: React.ReactNode }) {
   const inset = useBottomInset();
+  const styles = useStyles();
   return <View style={[styles.footer, { paddingBottom: Platform.OS === "ios" ? 36 : inset + 16 }]}>{children}</View>;
 }
 
@@ -73,7 +63,7 @@ export function useFooterSpace(): number {
   return 130 + useBottomInset();
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((C) => ({
   footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 24, paddingTop: 12, backgroundColor: C.bg },
   screen: { flex: 1, backgroundColor: C.bg, paddingHorizontal: 24, paddingTop: 64 },
   h1: { fontSize: 34, fontWeight: "800", color: C.text, letterSpacing: -0.5, lineHeight: 38 },
@@ -83,6 +73,6 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: "700", color: C.muted, letterSpacing: 1.4 },
   btn: { backgroundColor: C.accent, paddingVertical: 18, paddingHorizontal: 24, borderRadius: 999, alignItems: "center" },
   btnSecondary: { backgroundColor: C.card },
-  btnText: { color: C.bg, fontSize: 20, fontWeight: "800" },
+  btnText: { color: C.onAccent, fontSize: 20, fontWeight: "800" },
   btnTextSecondary: { color: C.text },
-});
+}));
