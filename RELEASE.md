@@ -11,7 +11,13 @@ Each release:
 ```bash
 eas build --platform ios --profile production
 ```
-First run asks you to sign in to Apple and creates certificates and the App Store Connect app record for `com.sudhirb.outlasted` automatically. Say yes to everything.
+First run asks you to sign in to Apple and creates certificates and the App Store Connect app record for `com.sudhirb.outlasted` automatically. Say yes to everything. The home screen widget has its own app ID and signing profile (`com.sudhirb.outlasted.widget`), and shares the certificate.
+
+If it stops with `request to https://api.expo.dev/graphql failed, reason:` and nothing after it, the connection is slow and Node is giving up after a quarter of a second. Put this in front of the command:
+
+```bash
+NODE_OPTIONS=--network-family-autoselection-attempt-timeout=5000 eas build --platform ios --profile production
+```
 
 ```bash
 eas submit --platform ios --latest
