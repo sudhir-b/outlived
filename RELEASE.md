@@ -40,7 +40,9 @@ After approval he installs from the App Store like any app. If you want it on hi
 
 ## Android
 
-Testers install from the Play Store through internal testing (Play Console, personal account "sud"). Testers are the "Family" email list, by Google account. They join at https://play.google.com/apps/internaltest/4700622015099502176, then install from the Play Store; updates arrive like any other app's. Until the store listing is finished and reviewed, the Play Store shows the app as `com.sudhirb.outlasted (unreviewed)`.
+Testers install from the Play Store through the closed test, which the Play Console (personal account "sud") calls "Alpha". They're the "Family" email list, by Google account. They join at https://play.google.com/apps/testing/com.sudhirb.outlasted, then install from the Play Store; updates arrive like any other app's. Google wants 12 people in the closed test for 14 days in a row before the app can go public.
+
+The internal test (https://play.google.com/apps/internaltest/4700622015099502176) goes out in minutes, without review, so it's for trying a build on your own phone first.
 
 Each release:
 
@@ -55,7 +57,9 @@ Expo's free queue can take two hours. The same build runs on the Mac in about 15
 ANDROID_HOME=~/Library/Android/sdk JAVA_HOME=$(/usr/libexec/java_home) eas build --platform android --profile production --local --output ~/Downloads/outlasted.aab
 ```
 
-Internal testing goes out without review. The closed testing track ("Alpha") is what Google reviews: add the same bundle there from the library (Create new release → Add from library), then Publishing overview → Send changes for review.
+To try it on your phone, open the internal test's link as the Google account the phone's Play Store uses, accept, then update Outlasted in the Play Store. It can take 10 minutes to show up. A Google account can only be in one of the two tests, so this takes yours out of the closed one. Afterwards, leave the internal test on the same page and join the closed one again. The app stays on the phone, with its list.
+
+Then the closed test, which Google reviews: add the same bundle there from the library (Closed testing → Alpha → Create new release → Add from library), then Publishing overview → Submit for review.
 
 To try the exact store build on a phone first, turn the `.aab` into an APK with [bundletool](https://github.com/google/bundletool/releases) and install it over USB:
 
